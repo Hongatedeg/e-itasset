@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regional IT Asset Management System</title>
+<style>
+/* ===== BLOK: CSS_DASAR ===== */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:13px/1.45 "Segoe UI",Roboto,Arial,sans-serif;color:#0F172A;background:#F2F5F1}
+[hidden]{display:none!important}
+.ik{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,input,select,textarea{font:inherit;color:inherit}
+h2,h3{margin:0}
+.mute{color:#64748B}
+.kosong{padding:22px;text-align:center;color:#64748B}
+.cat{padding:6px 12px;color:#64748B;font-size:12px}
+/* ===== AKHIR BLOK: CSS_DASAR ===== */
+
+/* ===== BLOK: CSS_LOGIN_LAYOUT ===== */
+.login{min-height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#34473A,#5C7A62);padding:16px}
+.login-box{background:#fff;width:100%;max-width:360px;border-radius:8px;padding:28px 24px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.login-box h2{color:#34473A;font-size:17px;margin-bottom:2px}
+.login-box p{margin:0 0 16px;color:#64748B}
+#app{display:flex;min-height:100vh}
+aside{width:224px;background:#34473A;color:#DCE6DD;position:fixed;top:0;bottom:0;left:0;overflow:auto;z-index:30;transition:transform .2s}
+.brand{padding:14px;color:#fff;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand b{display:block;font-size:14px;line-height:1.3}
+.brand small{opacity:.7}
+nav a{display:flex;gap:9px;align-items:center;padding:9px 14px;color:#DCE6DD;cursor:pointer;border-left:3px solid transparent}
+nav a:hover{background:rgba(255,255,255,.07)}
+nav a.on{background:rgba(255,255,255,.12);color:#fff;border-left-color:#A9C2AC}
+.main{margin-left:224px;flex:1;min-width:0}
+.top{background:#fff;border-bottom:1px solid #D8E0D8;display:flex;align-items:center;gap:8px;padding:8px 16px;position:sticky;top:0;z-index:20}
+.top h1{font-size:15px;margin:0;flex:1;color:#34473A}
+.chip{color:#475569;font-size:12px;text-align:right;line-height:1.25}
+.menu-btn{display:none}
+#isi{padding:14px 16px 40px}
+.sisi-bg{display:none}
+@media(max-width:900px){
+  aside{transform:translateX(-100%)}
+  body.sisi aside{transform:none}
+  body.sisi .sisi-bg{display:block;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:25}
+  .main{margin-left:0}
+  .menu-btn{display:inline-flex}
+  .lbl,.chip{display:none}
+  #isi{padding:10px 10px 40px}
+}
+/* ===== AKHIR BLOK: CSS_LOGIN_LAYOUT ===== */
+
+/* ===== BLOK: CSS_KOMPONEN ===== */
+.btn{padding:5px 10px;border:1px solid #BAC6BB;background:#fff;border-radius:4px;cursor:pointer;display:inline-flex;gap:5px;align-items:center;white-space:nowrap}
+.btn:hover{background:#EEF3EE}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.pri{background:#5C7A62;border-color:#5C7A62;color:#fff}
+.btn.pri:hover{background:#46604C}
+.btn.bahaya{color:#B91C1C;border-color:#FCA5A5}
+.btn.kecil{padding:2px 7px;font-size:12px}
+.panel{background:#fff;border:1px solid #D8E0D8;border-radius:6px;margin-bottom:12px;overflow:hidden}
+.panel-h{padding:8px 12px;border-bottom:1px solid #E6ECE6;font-weight:600;display:flex;align-items:center;gap:8px;justify-content:space-between;color:#34473A}
+.panel-b{padding:10px 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.bar .sp{flex:1}
+.bar input,.bar select,.f input,.f select,.f textarea{padding:5px 8px;border:1px solid #BAC6BB;border-radius:4px;background:#fff}
+.f input,.f select,.f textarea{width:100%}
+.f{display:block;margin-bottom:10px}
+.f span{display:block;font-weight:600;margin-bottom:3px;color:#334155}
+.f span i{color:#B91C1C;font-style:normal}
+.f small{display:block;color:#64748B;margin-top:2px}
+.f input:disabled,.f select:disabled{background:#F1F5F9}
+.dua{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media(max-width:600px){.dua{grid-template-columns:1fr}}
+.tw{overflow:auto;max-height:68vh}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th{position:sticky;top:0;background:#E6EDE6;color:#34473A;text-align:left;padding:6px 8px;border-bottom:1px solid #C8D5C8;white-space:nowrap;z-index:1}
+td{padding:5px 8px;border-bottom:1px solid #E6ECE6;vertical-align:top}
+tbody tr:nth-child(even){background:#F8FAFC}
+tbody tr:hover{background:#EEF4EE}
+td.n,th.n{text-align:right}
+td.aks{white-space:nowrap}
+td.aks .btn{margin-right:3px}
+.bd{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.ok{background:#DCFCE7;color:#166534}.info{background:#E1ECE1;color:#3E5443}.warn{background:#FEF3C7;color:#92400E}
+.crit{background:#FFEDD5;color:#9A3412}.bad{background:#FEE2E2;color:#991B1B}.abu{background:#E5E7EB;color:#374151}
+.tabs{display:flex;gap:2px;border-bottom:1px solid #D8E0D8;margin-bottom:10px}
+.tabs button{border:0;background:none;padding:7px 14px;cursor:pointer;border-bottom:2px solid transparent;color:#475569}
+.tabs button.on{border-bottom-color:#5C7A62;color:#5C7A62;font-weight:600}
+.kartu{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:12px}
+.kt{background:#fff;border:1px solid #D8E0D8;border-left:4px solid #5C7A62;border-radius:4px;padding:8px 10px}
+.kt span{color:#475569;font-size:12px}
+.kt b{font-size:22px;display:block;color:#0F172A}
+.kt.ok{border-left-color:#15803D}.kt.info{border-left-color:#8FAE95}
+.kt.warn{border-left-color:#D97706}.kt.crit{border-left-color:#EA580C}
+.kt.bad{border-left-color:#B91C1C}
+.kt.klik{cursor:pointer}.kt.klik:hover{background:#FFFBEB}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.cv{height:240px;padding:8px 12px;position:relative}
+.pb{background:#E6ECE6;border-radius:4px;height:8px;min-width:70px;overflow:hidden}
+.pb i{display:block;height:100%;background:#5C7A62}
+.kv td:first-child{width:36%;color:#475569;font-weight:600}
+.kv s{color:#94A3B8}
+.tot{background:#E2EBE3!important}.tot td{font-weight:700;border-bottom:2px solid #C8D5C8}
+.pager{float:right}.pager .btn{margin-left:4px}.btn.mati{opacity:.45;pointer-events:none}
+.info-box{background:#EEF4EE;border:1px solid #C5D6C7;border-radius:4px;padding:8px 10px;margin-bottom:10px;color:#5C7A62}
+.aset-row{display:grid;grid-template-columns:1fr 230px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #E6ECE6}
+.aset-row select{padding:5px 8px;border:1px solid #BAC6BB;border-radius:4px;width:100%}
+@media(max-width:600px){.aset-row{grid-template-columns:1fr}}
+/* ===== AKHIR BLOK: CSS_KOMPONEN ===== */
+
+/* ===== BLOK: CSS_MODAL_TOAST ===== */
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+.modal{background:#fff;border-radius:6px;width:100%;max-width:520px;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.modal.lebar{max-width:860px}
+.modal-h{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #E6ECE6;color:#34473A}
+.modal-h .x{border:0;background:none;font-size:20px;cursor:pointer;line-height:1;color:#64748B}
+.modal-b{padding:12px 14px;max-height:68vh;overflow:auto}
+.modal-err{margin:0 14px 8px;padding:7px 10px;background:#FEE2E2;color:#991B1B;border-radius:4px}
+.modal-f{padding:10px 14px;border-top:1px solid #E6ECE6;display:flex;justify-content:flex-end;gap:8px}
+#loading{position:fixed;inset:0;background:rgba(255,255,255,.55);z-index:90;display:flex;align-items:center;justify-content:center}
+.spin{width:34px;height:34px;border:4px solid #CFDDD1;border-top-color:#5C7A62;border-radius:50%;animation:putar .8s linear infinite}
+@keyframes putar{to{transform:rotate(360deg)}}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#34473A;color:#fff;padding:9px 16px;border-radius:5px;z-index:100;max-width:90%;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#toast.gagal{background:#B91C1C}
+/* ===== AKHIR BLOK: CSS_MODAL_TOAST ===== */
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6M17 5a3.5 3.5 0 010 6.5M18 14c2.5.6 4 2.6 4 5.5"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M9 4H4v16h5M16 8l4 4-4 4M20 12H9"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 7h13M16 3l4 4-4 4M17 17H4M8 13l-4 4 4 4"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+</defs></svg>
+
+<div id="login" class="login" hidden>
+  <form id="lg-form" class="login-box" autocomplete="off">
+    <h2>Regional IT Asset Management System</h2>
+    <p>Silakan masuk untuk melanjutkan.</p>
+    <label class="f"><span>Username</span><input id="lg-user" autocomplete="username"></label>
+    <label class="f"><span>Password</span><input id="lg-pass" type="password" autocomplete="current-password"></label>
+    <div id="lg-err" class="modal-err" style="margin:0 0 10px" hidden></div>
+    <button class="btn pri" style="width:100%;justify-content:center" type="submit">Masuk</button>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <aside id="side">
+    <div class="brand"><b id="brand-n">Regional IT Asset Management System</b><small id="brand-r"></small></div>
+    <nav id="nav"></nav>
+  </aside>
+  <div class="sisi-bg" data-aksi="tutup-sisi"></div>
+  <div class="main">
+    <header class="top">
+      <button class="btn menu-btn" data-aksi="buka-sisi" aria-label="Menu"><svg class="ik"><use href="#i-menu"/></svg></button>
+      <h1 id="judul"></h1>
+      <div class="chip"><b id="u-nama"></b><br><span id="u-role"></span></div>
+      <button class="btn" data-aksi="ubah-password"><svg class="ik"><use href="#i-key"/></svg><span class="lbl">Ubah Password</span></button>
+      <button class="btn" data-aksi="keluar"><svg class="ik"><use href="#i-out"/></svg><span class="lbl">Keluar</span></button>
+    </header>
+    <main id="isi"></main>
+  </div>
+</div>
+
+<div id="loading" hidden><div class="spin"></div></div>
+<div id="toast" hidden></div>
+<input type="file" id="file-imp" accept=".xlsx" hidden>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+// ===== BLOK: SCRIPT_INTI =====
+const R_SA='Super Admin', R_RA='Regional Admin', R_ST='Regional IT Staff', R_BO='Branch IT Officer';
+const SEMUA=[R_SA,R_RA,R_ST,R_BO], ADM=[R_SA,R_RA];
+const JENIS=['Regional Office','Branch Office'];
+const MENU=[
+  ['m1','Dashboard','chart',SEMUA],['m2','Master Aset','box',SEMUA],['m3','Pegawai','users',SEMUA],['m8','Inventaris','list',SEMUA],
+  ['m11','Kantor','pin',ADM],['m12','Referensi','tag',ADM],['m13','Pengguna','shield',ADM],['m14','Pengaturan','gear',[R_SA]]
+];
+const LBL={Good:'Baik',Poor:'Kurang',Critical:'Kritis',Broken:'Rusak','In Use':'Digunakan','In Maintenance':'Dalam Perbaikan',Stored:'Disimpan',Pindah:'Pindah Aset',Hapus:'Hapus Aset',Pendaftaran:'Daftar Baru',Perubahan:'Ubah Data',
+  Pending:'Menunggu',Approved:'Disetujui',Rejected:'Ditolak','Regional Office':'Kantor Regional','Branch Office':'Kantor Cabang','Sub-Branch/Unit':'Cabang Pembantu/Unit (tidak dipakai)'};
+const lbl=v=>LBL[v]||v;
+const BARIS=100;
+const S={token:'',user:null,awal:null,menu:'m1',data:{},dimuat:{},filterDash:{},m2Tab:'aset',hal:{m2:1,m2p:1,m3:1,m8:1},chart:[],fileImport:null,impTarget:'aset',dupNomor:[],rowsM3:[],rowsM8:[]};
+const RENDER={}, AKSI={}, FILTER={};
+const $=(s,r)=>(r||document).querySelector(s);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const val=id=>{const e=document.getElementById(id);return e?String(e.value).trim():'';};
+const ik=n=>`<svg class="ik"><use href="#i-${n}"/></svg>`;
+const adalahAdmin=()=>ADM.indexOf(S.user.role)>-1;
+const WARNA={Good:'ok',Poor:'warn',Critical:'crit',Broken:'bad',Pending:'warn',Approved:'ok',Rejected:'bad','In Use':'info','In Maintenance':'warn',Stored:'abu',Pindah:'info',Hapus:'bad',Aktif:'ok',Nonaktif:'abu'};
+const badge=t=>`<span class="bd ${WARNA[t]||'abu'}">${esc(lbl(t))}</span>`;
+const tampil=v=>v===''||v==null?'-':esc(v);
+
+function simpanToken(t){try{t?sessionStorage.setItem('tk',t):sessionStorage.removeItem('tk');}catch(e){}}
+function ambilToken(){try{return sessionStorage.getItem('tk')||'';}catch(e){return '';}}
+
+function api(nama,...args){
+  return new Promise((ok,gagal)=>{
+    google.script.run
+      .withSuccessHandler(r=>{
+        if(r&&r.ok) ok(r.data);
+        else{ if(r&&r.sesiHabis) keluarPaksa(); gagal(new Error(r?r.pesan:'Tidak ada respons dari server.')); }
+      })
+      .withFailureHandler(e=>gagal(new Error((e&&e.message)||'Gagal terhubung ke server.')))[nama](...args);
+  });
+}
+const panggil=(nama,...args)=>api(nama,S.token,...args);
+
+async function denganLoading(fn){
+  $('#loading').hidden=false;
+  try{return await fn();}finally{$('#loading').hidden=true;}
+}
+let tToast=0;
+function toast(pesan,gagal){
+  const t=$('#toast'); t.textContent=pesan; t.className=gagal?'gagal':''; t.hidden=false;
+  clearTimeout(tToast); tToast=setTimeout(()=>{t.hidden=true;},gagal?6000:3500);
+}
+function tulis(id,html){ if(S.menu===id) $('#isi').innerHTML=html; }
+function usang(...ids){ids.forEach(i=>{S.dimuat[i]=false;});}
+async function ambilPegawai(){
+  if(!S.dimuat.m3){S.data.m3=await panggil('getPegawai');S.dimuat.m3=true;}
+  return S.data.m3;
+}
+async function ambilAset(){
+  if(S.dimuat.m2) return S.data.m2.aset;
+  if(!S.dimuat.m8){S.data.m8=await panggil('getInventaris');S.dimuat.m8=true;}
+  return S.data.m8;
+}
+function namaReg(){const n=String((S.awal.pengaturan||{}).NamaRegional||'').trim();return !n||n==='Kantor Regional'?'Regional':n;}
+function lokUser(){return (S.awal.lokasi||[]).find(l=>l.ID===S.user.idLokasi);}
+function tingkatRegional(){const l=lokUser();return S.user.role===R_SA||!!(l&&l.Jenis===JENIS[0]);}
+function teksLingkup(){const l=lokUser();return tingkatRegional()?'Seluruh '+namaReg():(l?l.NamaLokasi:'-');}
+function terapkanMerek(){
+  const p=S.awal.pengaturan||{};
+  $('#brand-n').textContent=p.NamaAplikasi||'Regional IT Asset Management System';
+  $('#brand-r').textContent=namaReg();
+  $('#u-role').textContent=S.user.role+' \u00b7 '+teksLingkup();
+  document.title=p.NamaAplikasi||'Regional IT Asset Management System';
+}
+// ===== AKHIR BLOK: SCRIPT_INTI =====
+
+// ===== BLOK: SCRIPT_UI =====
+function tutupModal(){const m=$('#modal');if(m)m.remove();}
+function bukaModal(judul,isi,opsi){
+  opsi=opsi||{}; tutupModal();
+  const m=document.createElement('div'); m.className='modal-bg'; m.id='modal';
+  m.innerHTML=`<div class="modal ${opsi.lebar?'lebar':''}"><div class="modal-h"><b>${esc(judul)}</b><button class="x" data-aksi="tutup-modal" aria-label="Tutup">&times;</button></div>
+  <div class="modal-b" id="modal-b">${isi}</div><div class="modal-err" id="modal-err" hidden></div>
+  <div class="modal-f">${opsi.simpan?`<button class="btn" data-aksi="tutup-modal">Batal</button><button class="btn pri" id="modal-simpan">${esc(opsi.label||'Simpan')}</button>`:'<button class="btn" data-aksi="tutup-modal">Tutup</button>'}</div></div>`;
+  document.body.appendChild(m);
+  if(opsi.simpan){
+    $('#modal-simpan').onclick=async()=>{
+      const b=$('#modal-simpan'); b.disabled=true; const er=$('#modal-err'); er.hidden=true;
+      try{await opsi.simpan();}
+      catch(e){const x=$('#modal-err');if(x){x.textContent=e.message;x.hidden=false;}}
+      finally{b.disabled=false;}
+    };
+  }
+  if(opsi.setelah) opsi.setelah();
+}
+function konfirmasi(judul,pesan,label,fn){bukaModal(judul,`<p>${esc(pesan)}</p>`,{simpan:fn,label:label});}
+function opsiHtml(arr,v,l,pilih,ph){
+  return (ph!=null?`<option value="">${esc(ph)}</option>`:'')+arr.map(x=>{
+    const a=typeof v==='function'?v(x):x[v], b=typeof l==='function'?l(x):x[l];
+    return `<option value="${esc(a)}"${String(a)===String(pilih)?' selected':''}>${esc(b)}</option>`;
+  }).join('');
+}
+const opsiStr=(arr,pilih,ph)=>opsiHtml(arr,x=>x,x=>lbl(x),pilih,ph);
+const opsiAktif=(arr,v,l,pilih,ph)=>opsiHtml(arr.filter(x=>x.Status==='Aktif'||x.ID===pilih),v,l,pilih,ph);
+function buatIsian(label,id,nilai,o){
+  o=o||{}; const v=esc(nilai==null?'':nilai); let el;
+  if(o.opsi!=null) el=`<select id="${id}"${o.mati?' disabled':''}>${o.opsi}</select>`;
+  else if(o.area) el=`<textarea id="${id}" rows="3">${v}</textarea>`;
+  else el=`<input id="${id}" type="${o.tipe||'text'}" value="${v}"${o.mati?' disabled':''}${o.ph?` placeholder="${esc(o.ph)}"`:''} autocomplete="off">`;
+  return `<label class="f"><span>${esc(label)}${o.wajib?' <i>*</i>':''}</span>${el}${o.hint?`<small>${esc(o.hint)}</small>`:''}</label>`;
+}
+function tabel(kol,baris,kosong){
+  if(!baris.length) return `<div class="kosong">${esc(kosong||'Belum ada data.')}</div>`;
+  return `<div class="tw"><table><thead><tr>${kol.map(k=>`<th${k.c?` class="${k.c}"`:''}>${esc(k.h)}</th>`).join('')}</tr></thead><tbody>${baris.map(r=>`<tr${r._kelas?` class="${r._kelas}"`:''}>${kol.map(k=>`<td${k.c?` class="${k.c}"`:''}>${k.f(r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+const tombol=(label,aksi,id,kelas)=>`<button class="btn kecil ${kelas||''}" data-aksi="${aksi}"${id!=null?` data-id="${esc(id)}"`:''}>${esc(label)}</button>`;
+function hariIni(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function potong(rows,kunci){
+  const total=rows.length, maks=Math.max(1,Math.ceil(total/BARIS));
+  let h=Math.min(Math.max(1,S.hal[kunci]||1),maks); S.hal[kunci]=h;
+  const dari=(h-1)*BARIS;
+  const info=total?`Menampilkan ${dari+1}-${Math.min(total,dari+BARIS)} dari ${total}`:'0 data';
+  const pager=maks>1?` <span class="pager">${tombol('‹ Sebelumnya','hal',kunci+':'+(h-1),h<=1?'mati':'')}<span> Halaman ${h} dari ${maks} </span>${tombol('Berikutnya ›','hal',kunci+':'+(h+1),h>=maks?'mati':'')}</span>`:'';
+  return {baris:rows.slice(dari,dari+BARIS),info:info,pager:pager};
+}
+AKSI.hal=v=>{
+  const [k,n]=String(v).split(':'); S.hal[k]=Number(n)||1; if(FILTER[k]) FILTER[k]();
+};
+function bacaFile(f){
+  return new Promise((ok,gagal)=>{
+    const r=new FileReader();
+    r.onload=()=>ok({nama:f.name,base64:String(r.result).split(',')[1]||''});
+    r.onerror=()=>gagal(new Error('File tidak dapat dibaca.'));
+    r.readAsDataURL(f);
+  });
+}
+function unduh(f){
+  const b=atob(f.base64), u=new Uint8Array(b.length);
+  for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i);
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([u],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  a.download=f.nama; document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);
+}
+const teksSpek=a=>(a.Spesifikasi||[]).map(s=>s.NamaSpesifikasi+': '+s.Nilai).join('; ');
+function tabelKV(baris){
+  return `<table class="kv"><tbody>${baris.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table>`;
+}
+// ===== AKHIR BLOK: SCRIPT_UI =====
+
+// ===== BLOK: SCRIPT_SESI =====
+function tampilLogin(pesan){
+  S.token=''; S.user=null; simpanToken('');
+  $('#app').hidden=true; $('#login').hidden=false;
+  const e=$('#lg-err'); if(pesan){e.textContent=pesan;e.hidden=false;}else e.hidden=true;
+  $('#lg-pass').value='';
+}
+function keluarPaksa(){ if(!S.token) return; tutupModal(); tampilLogin('Sesi berakhir. Silakan masuk kembali.'); }
+async function masuk(){
+  const u=val('lg-user'), p=$('#lg-pass').value;
+  if(!u||!p) return tampilLogin('Username dan password wajib diisi.');
+  try{
+    await denganLoading(async()=>{
+      const r=await api('login',u,p);
+      S.token=r.token; simpanToken(r.token);
+      await mulai(r.awal);
+    });
+  }catch(e){ tampilLogin(e.message); }
+}
+async function mulai(awal){
+  const d=awal||await api('muatAwal',S.token);
+  S.user=d.user; S.awal=d; S.data={}; S.dimuat={}; S.filterDash={}; S.m2Tab='aset';
+  S.data.m1=d.dashboard; S.dimuat.m1=true;
+  $('#login').hidden=true; $('#app').hidden=false;
+  $('#u-nama').textContent=d.user.nama;
+  $('#nav').innerHTML=MENU.filter(m=>m[3].indexOf(d.user.role)>-1).map(m=>`<a data-aksi="menu" data-id="${m[0]}" data-m="${m[0]}">${ik(m[2])}<span>${esc(m[1])}</span></a>`).join('');
+  terapkanMerek();
+  await pindah('m1');
+}
+async function pindah(id){
+  S.menu=id; document.body.classList.remove('sisi');
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.m===id));
+  $('#judul').textContent=MENU.find(m=>m[0]===id)[1];
+  hancurkanGrafik();
+  $('#isi').innerHTML='<div class="kosong">Memuat...</div>';
+  try{await RENDER[id]();}
+  catch(e){tulis(id,`<div class="kosong">${esc(e.message)}</div>`);toast(e.message,true);}
+  window.scrollTo(0,0);
+}
+AKSI.menu=id=>pindah(id);
+AKSI['buka-sisi']=()=>document.body.classList.toggle('sisi');
+AKSI['tutup-sisi']=()=>document.body.classList.remove('sisi');
+AKSI['tutup-modal']=()=>tutupModal();
+AKSI.keluar=async()=>{
+  const t=S.token; try{await api('logout',t);}catch(e){}
+  tutupModal(); tampilLogin('');
+};
+AKSI['ubah-password']=()=>{
+  bukaModal('Ubah Password',
+    buatIsian('Password Lama','pw-lama','',{tipe:'password',wajib:1})+
+    buatIsian('Password Baru','pw-baru','',{tipe:'password',wajib:1,hint:'Minimal 8 karakter.'})+
+    buatIsian('Ulangi Password Baru','pw-ulang','',{tipe:'password',wajib:1}),
+    {label:'Ubah Password',simpan:async()=>{
+      const lama=$('#pw-lama').value, baru=$('#pw-baru').value, ulang=$('#pw-ulang').value;
+      if(!lama||!baru) throw new Error('Semua kolom wajib diisi.');
+      if(baru.length<8) throw new Error('Password baru minimal 8 karakter.');
+      if(baru!==ulang) throw new Error('Ulangi password baru tidak sama.');
+      await panggil('ubahPasswordSendiri',lama,baru);
+      tutupModal(); toast('Password berhasil diubah.');
+    }});
+};
+// ===== AKHIR BLOK: SCRIPT_SESI =====
+
+// ===== BLOK: SCRIPT_M1 =====
+const WARNA_KONDISI={Good:'#15803D',Poor:'#D97706',Critical:'#EA580C',Broken:'#B91C1C'};
+const PALET=['#5C7A62','#C9A66B','#7B8FA1','#A86F5E','#9CB7A0','#6E6A8A','#8A8F86','#B5524A'];
+function hancurkanGrafik(){S.chart.forEach(c=>{try{c.destroy();}catch(e){}});S.chart=[];}
+function buatGrafik(id,tipe,data,o){
+  o=o||{}; const el=document.getElementById(id); if(!window.Chart||!el) return;
+  const warna=o.warna||(tipe==='bar'?'#5C7A62':PALET);
+  S.chart.push(new Chart(el,{type:tipe,data:{labels:data.map(x=>lbl(x.label)),datasets:[{data:data.map(x=>x.jumlah),backgroundColor:warna,borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,indexAxis:o.horizontal?'y':'x',
+      plugins:{legend:{display:tipe!=='bar',position:'bottom',labels:{boxWidth:10,font:{size:11}}}},
+      scales:tipe==='bar'?{x:{beginAtZero:true,ticks:{precision:0,font:{size:11}}},y:{beginAtZero:true,ticks:{precision:0,font:{size:11}}}}:{}}}));
+}
+RENDER.m1=async()=>{
+  if(!S.dimuat.m1){S.data.m1=await panggil('getDashboard',S.filterDash);S.dimuat.m1=true;}
+  if(S.menu!=='m1') return;
+  const d=S.data.m1, f=S.filterDash, L=S.awal.lokasi, K=d.kartu;
+  const kantorOpsi=L.filter(l=>JENIS.indexOf(l.Jenis)>-1&&(l.Status==='Aktif'||l.ID===f.idKantor)).sort((x,y)=>(x.Jenis===JENIS[0]?0:1)-(y.Jenis===JENIS[0]?0:1));
+  const cabangAktif=d.kantor.filter(r=>r.Jenis===JENIS[1]&&r.Status==='Aktif').length;
+  const pilihKantor=f.idKantor?L.find(l=>l.ID===f.idKantor):null;
+  const lingkup=pilihKantor?`Kantor terpilih: <b>${esc(pilihKantor.NamaLokasi)}</b> (${esc(lbl(pilihKantor.Jenis))}, hanya kantor ini)`
+    :tingkatRegional()?`Cakupan: <b>Seluruh ${esc(namaReg())}</b> = Kantor Regional + ${cabangAktif} Kantor Cabang`
+    :`Cakupan: <b>${esc(teksLingkup())}</b>`;
+  const kartu=[['Total Aset',K.total,''],['Baik',K.Good,'ok'],['Kurang',K.Poor,'warn'],['Kritis',K.Critical,'crit'],['Rusak',K.Broken,'bad'],['Menunggu Persetujuan',K.pending,'warn klik']];
+  const panelList=(judul,p)=>`<div class="panel"><div class="panel-h"><span>${judul}</span><span class="bd ${p.jumlah?'warn':'ok'}">${p.jumlah}</span></div>${tabel([{h:'Aset',f:a=>esc(a.NamaAset)},{h:'Kantor',f:a=>esc(a.NamaLokasi)},{h:'Kondisi',f:a=>badge(a.Kondisi)},{h:'Usia',f:a=>esc(a.Usia)+' th'}],p.data,'Tidak ada.')}${p.jumlah>p.data.length?`<div class="cat">Menampilkan ${p.data.length} dari ${p.jumlah}. Selengkapnya di Inventaris.</div>`:''}</div>`;
+  const pe=d.perhatian.pending;
+  const kolPending=[
+    {h:'Jenis',f:p=>esc(p.Tipe==='Aset'?lbl(p.JenisPengajuan):p.JenisPengajuan)},
+    {h:'Keterangan',f:p=>p.Tipe==='Mutasi'
+      ?`<b>${esc(p.NamaAset)}</b><br><span class="mute">${esc(p.Asal)} &rarr; ${esc(p.Tujuan)}. ${esc(p.Ringkasan)} Alasan: ${esc(p.Alasan)}. Diajukan oleh ${esc(p.NamaPengaju)}.</span>`
+      :p.Tipe==='Perubahan'
+      ?`<b>${esc(p.NamaAset)}</b><br><span class="mute">${esc(p.Kantor)}. ${esc(p.Alasan)}. Diajukan oleh ${esc(p.NamaPengaju)}.</span>`
+      :esc(p.NamaAset)},
+    {h:'Tanggal',f:p=>esc(String(p.TanggalPengajuan).slice(0,10))},
+    {h:'',c:'aks',f:p=>p.Tipe==='Aset'?tombol('Buka','ke-pending')
+      :(p.BolehDiputuskan?tombol('Setujui',p.Tipe==='Mutasi'?'setujui-mutasi':'setujui-prb',p.ID,'pri')+tombol('Tolak',p.Tipe==='Mutasi'?'tolak-mutasi':'tolak-prb',p.ID,'bahaya'):'<span class="mute">Menunggu admin</span>')}
+  ];
+    const barisKantor=(d.kantor.length>1?[Object.assign({_kelas:'tot',_total:true,NamaLokasi:'Total '+namaReg()+' (Kantor Regional + '+cabangAktif+' Kantor Cabang)'},d.regional)]:[]).concat(d.kantor);
+  tulis('m1',`
+  <div class="bar">
+    <select data-dash="1" id="fd-cab">${opsiHtml(kantorOpsi,'ID',l=>l.Jenis===JENIS[0]?l.NamaLokasi+' (hanya kantor ini)':l.NamaLokasi,f.idKantor,tingkatRegional()?'Seluruh '+namaReg():'Semua Kantor')}</select>
+    <select data-dash="1" id="fd-kat">${opsiHtml(S.awal.kategori,'ID','NamaKategori',f.idKategori,'Semua Kategori')}</select>
+    <select data-dash="1" id="fd-kon">${opsiStr(S.awal.pilihan.kondisi,f.kondisi,'Semua Kondisi')}</select>
+    <select data-dash="1" id="fd-sta">${opsiStr(S.awal.pilihan.status,f.status,'Semua Status')}</select>
+  </div>
+  <div class="info-box">${lingkup}</div>
+  <div class="kartu">${kartu.map(k=>`<div class="kt ${k[2]}"${k[2].indexOf('klik')>-1?' data-aksi="ke-pending"':''}><span>${k[0]}</span><b>${k[1]}</b></div>`).join('')}</div>
+  <div class="panel"><div class="panel-h"><span>Rangkuman per Kantor</span></div>${tabel([
+    {h:'Kantor',f:r=>esc(r.NamaLokasi)},{h:'Total',c:'n',f:r=>esc(r.total)},
+    {h:'Baik',c:'n',f:r=>esc(r.Good)},{h:'Kurang',c:'n',f:r=>r.Poor?`<span class="bd warn">${r.Poor}</span>`:'0'},
+    {h:'Kritis',c:'n',f:r=>r.Critical?`<span class="bd crit">${r.Critical}</span>`:'0'},{h:'Rusak',c:'n',f:r=>r.Broken?`<span class="bd bad">${r.Broken}</span>`:'0'},
+    {h:'Usia > 5 th',c:'n',f:r=>esc(r.tua)},
+    {h:'Kondisi Baik',f:r=>`<div style="display:flex;gap:6px;align-items:center"><div class="pb"><i style="width:${r.persenBaik}%"></i></div>${r.persenBaik}%</div>`}
+  ],barisKantor,'Belum ada data kantor.')}<div class="cat">Total ${esc(namaReg())} adalah gabungan Kantor Regional dan seluruh Kantor Cabang. Tabel mengikuti filter kategori, kondisi, dan status; filter kantor tidak membatasi tabel ini. Aset yang sudah dipindahkan atau dihapus (menu Perubahan Aset) tidak dihitung.</div></div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="panel"><div class="panel-h">Aset per Kategori</div><div class="cv"><canvas id="c-kat"></canvas></div></div>
+    <div class="panel"><div class="panel-h">Aset per Kantor</div><div class="cv"><canvas id="c-kan"></canvas></div></div>
+    <div class="panel"><div class="panel-h">Kondisi Aset</div><div class="cv"><canvas id="c-kon"></canvas></div></div>
+    <div class="panel"><div class="panel-h">Status Aset</div><div class="cv"><canvas id="c-sta"></canvas></div></div>
+    <div class="panel"><div class="panel-h">Usia Aset</div><div class="cv"><canvas id="c-usia"></canvas></div></div>
+  </div>
+  <h3 style="margin:6px 0 8px;color:#34473A">Perlu Perhatian</h3>
+  <div class="grid2">
+    ${panelList('Aset Rusak',d.perhatian.broken)}${panelList('Aset Kritis',d.perhatian.critical)}
+    ${panelList('Aset Usia di Atas 5 Tahun',d.perhatian.tua)}${panelList('Aset Tanpa Penanggung Jawab',d.perhatian.tanpaPenanggungJawab)}
+    <div class="panel"><div class="panel-h"><span>Menunggu Persetujuan</span><span class="bd ${pe.jumlah?'warn':'ok'}">${pe.jumlah}</span></div>
+    ${tabel(kolPending,pe.data,'Tidak ada.')}${pe.jumlah>pe.data.length?`<div class="cat">Menampilkan ${pe.data.length} dari ${pe.jumlah}.</div>`:''}</div>
+  </div>`);
+  buatGrafik('c-kat','bar',d.grafik.kategori);
+  buatGrafik('c-kan','bar',d.grafik.kantor,{horizontal:true});
+  buatGrafik('c-kon','doughnut',d.grafik.kondisi,{warna:d.grafik.kondisi.map(x=>WARNA_KONDISI[x.label]||'#64748B')});
+  buatGrafik('c-sta','doughnut',d.grafik.status);
+  buatGrafik('c-usia','bar',d.grafik.usia);
+};
+function ubahFilterDash(el){
+  const f=S.filterDash, peta={'fd-cab':'idKantor','fd-kat':'idKategori','fd-kon':'kondisi','fd-sta':'status'};
+  if(!peta[el.id]) return;
+  f[peta[el.id]]=el.value;
+  S.dimuat.m1=false;
+  denganLoading(()=>RENDER.m1()).catch(e=>toast(e.message,true));
+}
+AKSI['ke-pending']=()=>{S.m2Tab='pengajuan';return pindah('m2');};
+async function sesudahMutasi(r){
+  S.data.m3=r.pegawai; S.dimuat.m3=true;
+  tutupModal(); usang('m1','m2','m8');
+  if(S.menu==='m1') await RENDER.m1();
+}
+AKSI['setujui-mutasi']=id=>konfirmasi('Setujui Mutasi','Mutasi akan diterapkan: lokasi pegawai dan aset yang dibawa akan berpindah.','Setujui',async()=>{
+  const r=await panggil('putuskanMutasi',id,'Approved','');
+  toast('Mutasi disetujui dan diterapkan.'); await sesudahMutasi(r);
+});
+AKSI['tolak-mutasi']=id=>bukaModal('Tolak Usulan Mutasi',buatIsian('Catatan Penolakan','mt-cat','',{area:1,wajib:1}),{label:'Tolak',simpan:async()=>{
+  const r=await panggil('putuskanMutasi',id,'Rejected',val('mt-cat'));
+  toast('Usulan mutasi ditolak.'); await sesudahMutasi(r);
+}});
+// ===== AKHIR BLOK: SCRIPT_M1 =====
+
+// ===== BLOK: SCRIPT_M2 =====
+const KOL_ASET=[
+  {h:'Nama Aset',f:a=>esc(a.NamaAset)},{h:'Kategori',f:a=>esc(a.NamaKategori)},{h:'Merek',f:a=>esc(a.NamaMerek)},
+  {h:'No. Seri',f:a=>tampil(a.NomorSeri)},{h:'Tahun',f:a=>esc(a.TahunPerolehan)},{h:'Kantor',f:a=>esc(a.NamaLokasi)},
+  {h:'Pegawai',f:a=>tampil(a.NamaPegawai)},{h:'Kondisi',f:a=>badge(a.Kondisi)},{h:'Status',f:a=>badge(a.Status)},
+  {h:'',c:'aks',f:a=>tombol('Ubah','ubah-aset',a.ID)+tombol('Pindah/Hapus','keluar-aset',a.ID)}
+];
+const KOL_PGJ=[
+  {h:'Jenis',f:p=>p._p?badge(p.JenisPerubahan):esc(lbl(p.JenisPengajuan))},
+  {h:'Aset',f:p=>p._p?'<b>'+esc(p.NamaAset)+'</b>'+(p.NomorSeri?'<br><span class="mute">'+esc(p.NomorSeri)+'</span>':''):esc(p.Usulan.NamaAset)},
+  {h:'Kategori',f:p=>esc(p._p?p.NamaKategori:p.Usulan.NamaKategori)},
+  {h:'Kantor',f:p=>esc(p._p?p.NamaLokasi:p.Usulan.NamaLokasi)},
+  {h:'Keterangan',f:p=>p._p?esc(p.Keterangan):'-'},
+  {h:'Pengaju',f:p=>esc(p.NamaPengaju)},{h:'Tanggal',f:p=>esc(String(p.TanggalPengajuan).slice(0,10))},
+  {h:'Status',f:p=>badge(p.StatusPersetujuan)},{h:'Catatan',f:p=>tampil(p.CatatanPersetujuan)},
+  {h:'',c:'aks',f:p=>p._p
+    ?(p.BolehDiputuskan?tombol('Setujui','setujui-prb',p.ID,'pri')+tombol('Tolak','tolak-prb',p.ID,'bahaya'):'')
+    :tombol('Detail','detail-pengajuan',p.ID)+(p.BolehDiputuskan?tombol('Setujui','setujui-pgj',p.ID,'pri')+tombol('Tolak','tolak-pgj',p.ID,'bahaya'):'')}
+];
+function gabungPengajuan(){
+  const semua=S.data.m2.pengajuan.concat((S.data.m2.perubahan||[]).map(x=>Object.assign({_p:1},x)));
+  const tgl=x=>String(x.TanggalPengajuan);
+  return semua.filter(x=>x.StatusPersetujuan==='Pending').sort((x,y)=>tgl(x).localeCompare(tgl(y)))
+    .concat(semua.filter(x=>x.StatusPersetujuan!=='Pending').sort((x,y)=>tgl(y).localeCompare(tgl(x))));
+}
+RENDER.m2=async()=>{
+  if(!S.dimuat.m2){S.data.m2=await panggil('getMasterAset');S.dimuat.m2=true;}
+  if(S.menu!=='m2') return;
+  const pend=gabungPengajuan().filter(p=>p.StatusPersetujuan==='Pending').length;
+  tulis('m2',`
+  <div class="bar">
+    <button class="btn pri" data-aksi="tambah-aset">${ik('box')} Daftarkan Aset</button>
+    <button class="btn" data-aksi="template-aset">Template Excel</button>
+    <button class="btn" data-aksi="import-aset">Impor Excel</button>
+    <span class="sp"></span>
+    ${adalahAdmin()?'':'<span class="mute">Perubahan Anda menunggu persetujuan admin.</span>'}
+  </div>
+  <div class="tabs"><button class="${S.m2Tab==='aset'?'on':''}" data-aksi="tab-m2" data-id="aset">Daftar Aset</button>
+  <button class="${S.m2Tab==='pengajuan'?'on':''}" data-aksi="tab-m2" data-id="pengajuan">Pengajuan dan Perubahan${pend?` (${pend} menunggu)`:''}</button></div>
+  ${S.m2Tab==='aset'
+    ?'<div class="bar"><input data-cari="m2" id="cari-m2" placeholder="Cari nama, kategori, merek, seri, kantor, pegawai" style="min-width:280px"></div>'
+    :`<div class="bar"><input data-cari="m2p" id="cari-m2p" placeholder="Cari aset, kantor, keterangan, pengaju" style="min-width:260px"><span class="mute">Daftar baru, ubah data, pindah aset, dan hapus aset. Untuk pindah atau hapus, klik Pindah/Hapus pada baris aset di tab Daftar Aset.</span></div>`}
+  <div class="panel" id="tb-m2"></div>`);
+  FILTER.m2();
+};
+FILTER.m2=()=>{
+  const el=$('#tb-m2'); if(!el||S.menu!=='m2') return;
+  if(S.m2Tab==='pengajuan') return FILTER.m2p();
+  const q=val('cari-m2').toLowerCase();
+  const rows=S.data.m2.aset.filter(a=>!q||[a.NamaAset,a.NamaKategori,a.NamaMerek,a.NomorSeri,a.NamaLokasi,a.NamaPegawai].join(' ').toLowerCase().indexOf(q)>-1);
+  const h=potong(rows,'m2');
+  el.innerHTML=tabel(KOL_ASET,h.baris,'Belum ada aset.')+`<div class="cat">${h.info}${h.pager}</div>`;
+};
+FILTER.m2p=()=>{
+  const el=$('#tb-m2'); if(!el||S.menu!=='m2'||S.m2Tab!=='pengajuan') return;
+  const q=val('cari-m2p').toLowerCase();
+  const rows=gabungPengajuan().filter(p=>!q||[p._p?p.NamaAset:p.Usulan.NamaAset,p._p?p.NamaLokasi:p.Usulan.NamaLokasi,p._p?p.Keterangan:'',p.NamaPengaju].join(' ').toLowerCase().indexOf(q)>-1);
+  const h=potong(rows,'m2p');
+  el.innerHTML=tabel(KOL_PGJ,h.baris,'Belum ada pengajuan atau perubahan.')+`<div class="cat">${h.info}${h.pager}</div>`;
+};
+AKSI['tab-m2']=id=>{S.m2Tab=id;S.hal.m2=1;S.hal.m2p=1;return RENDER.m2();};
+function isiSpek(idKat,nilai){
+  const kat=S.awal.kategori.find(k=>k.ID===idKat), area=$('#spek-area'); if(!area) return;
+  if(!kat){area.innerHTML='<p class="mute">Pilih kategori untuk mengisi spesifikasi.</p>';return;}
+  const kolom=kat.KolomSpesifikasi.split(',').map(s=>s.trim()).filter(Boolean);
+  if(kolom.length){
+    area.innerHTML='<div class="dua">'+kolom.map(k=>`<label class="f"><span>${esc(k)}</span><input class="spek" data-n="${esc(k)}" value="${esc(nilai[k]||'')}"></label>`).join('')+'</div>';
+  }else{
+    const ada=Object.keys(nilai), n=Math.max(3,ada.length);
+    let h='<p class="mute">Kategori ini bebas. Isi spesifikasi bila perlu.</p>';
+    for(let i=0;i<n;i++) h+=`<div class="dua"><label class="f"><input class="spek-n" placeholder="Nama spesifikasi" value="${esc(ada[i]||'')}"></label><label class="f"><input class="spek-v" placeholder="Nilai" value="${esc(ada[i]?nilai[ada[i]]:'')}"></label></div>`;
+    area.innerHTML=h;
+  }
+}
+function ambilSpek(){
+  const r=[];
+  document.querySelectorAll('.spek').forEach(i=>{if(i.value.trim()) r.push({NamaSpesifikasi:i.dataset.n,Nilai:i.value});});
+  const ns=document.querySelectorAll('.spek-n'), vs=document.querySelectorAll('.spek-v');
+  ns.forEach((n,i)=>{if(n.value.trim()&&vs[i].value.trim()) r.push({NamaSpesifikasi:n.value,Nilai:vs[i].value});});
+  return r;
+}
+async function formAset(a){
+  a=a||{}; const A=S.awal, nilai={};
+  (a.Spesifikasi||[]).forEach(s=>nilai[s.NamaSpesifikasi]=s.Nilai);
+  const pegawai=(await ambilPegawai()).filter(k=>k.Status==='Aktif'||k.ID===a.IDKaryawan);
+  const opsiPegawai=(q,pilih)=>{
+    const t=String(q||'').toLowerCase();
+    const cocok=pegawai.filter(k=>k.ID===pilih||!t||(k.Nama+' '+k.NIP).toLowerCase().indexOf(t)>-1);
+    return opsiHtml(cocok.slice(0,200),'ID',k=>k.Nama+' ('+k.NIP+')',pilih,'— Tanpa pegawai —')+(cocok.length>200?'<option disabled>... persempit pencarian ('+cocok.length+' cocok)</option>':'');
+  };
+  bukaModal(a.ID?'Ubah Aset':'Daftarkan Aset',
+    buatIsian('Nama Aset (fungsi/posisi)','as-nama',a.NamaAset,{wajib:1,ph:'Misal: PC Teller 1',hint:'Isi sesuai fungsi atau posisi aset. Jenis perangkat dipilih di Kategori.'})+
+    '<div class="dua">'+
+    buatIsian('Kategori','as-kat','',{wajib:1,opsi:opsiAktif(A.kategori,'ID','NamaKategori',a.IDKategori,'— Pilih kategori —')})+
+    buatIsian('Merek','as-mrk','',{wajib:1,opsi:opsiAktif(A.merek,'ID','NamaMerek',a.IDMerek,'— Pilih merek —')})+
+    buatIsian('Nomor Seri','as-sn',a.NomorSeri)+
+    buatIsian('Tahun Perolehan','as-thn',a.TahunPerolehan,{tipe:'number',wajib:1})+
+    buatIsian('Kantor','as-lok','',{wajib:1,opsi:opsiAktif(A.lokasi,'ID','NamaLokasi',a.IDLokasi,'— Pilih kantor —')})+
+    buatIsian('Cari Pegawai','as-kry-cari','',{ph:'Ketik nama atau ID pegawai'})+
+    buatIsian('Pegawai Pemegang','as-kry','',{opsi:opsiPegawai('',a.IDKaryawan)})+
+    buatIsian('Pemakaian Bersama','as-bsm','',{opsi:opsiHtml(['Tidak','Ya'],x=>x,x=>x,a.PemakaianBersama||'Tidak')})+
+    buatIsian('Kondisi','as-kon','',{opsi:opsiStr(A.pilihan.kondisi,a.Kondisi||'Good')})+
+    buatIsian('Status','as-sta','',{opsi:opsiStr(A.pilihan.status,a.Status||'In Use')})+
+    '</div>'+buatIsian('Keterangan','as-ket',a.Keterangan,{area:1})+
+    '<b>Spesifikasi</b><div id="spek-area" style="margin-top:6px"></div>',
+    {lebar:1,setelah:()=>{
+      isiSpek(a.IDKategori||'',nilai);
+      $('#as-kat').addEventListener('change',e=>isiSpek(e.target.value,{}));
+      $('#as-kry-cari').addEventListener('input',e=>{const sel=$('#as-kry'); sel.innerHTML=opsiPegawai(e.target.value,sel.value);});
+    },simpan:async()=>{
+      const input={ID:a.ID||'',NamaAset:val('as-nama'),IDKategori:val('as-kat'),IDMerek:val('as-mrk'),NomorSeri:val('as-sn'),TahunPerolehan:val('as-thn'),IDLokasi:val('as-lok'),IDKaryawan:val('as-kry'),PemakaianBersama:val('as-bsm'),Kondisi:val('as-kon'),Status:val('as-sta'),Keterangan:val('as-ket'),Spesifikasi:ambilSpek()};
+      const r=await panggil('simpanAset',input);
+      S.data.m2={aset:r.aset,pengajuan:r.pengajuan,perubahan:S.data.m2.perubahan}; S.dimuat.m2=true;
+      tutupModal(); toast(r.langsung?'Aset disimpan.':'Pengajuan dikirim dan menunggu persetujuan admin.');
+      usang('m1','m8'); RENDER.m2();
+    }});
+}
+AKSI['tambah-aset']=()=>formAset();
+AKSI['ubah-aset']=id=>formAset(S.data.m2.aset.find(a=>a.ID===id));
+AKSI['detail-pengajuan']=id=>{
+  const p=S.data.m2.pengajuan.find(x=>x.ID===id), u=p.Usulan, l=p.Lama;
+  const F=[['Nama Aset','NamaAset'],['Kategori','NamaKategori'],['Merek','NamaMerek'],['Nomor Seri','NomorSeri'],['Tahun Perolehan','TahunPerolehan'],['Kantor','NamaLokasi'],['Pegawai','NamaPegawai'],['Pemakaian Bersama','PemakaianBersama'],['Kondisi','Kondisi'],['Status','Status'],['Keterangan','Keterangan']];
+  const sel=(b,s)=>l&&String(b)!==String(s)?`<s>${tampil(lbl(b))}</s> &rarr; <b>${tampil(lbl(s))}</b>`:tampil(lbl(s));
+  const baris=[['Jenis',esc(p.JenisPengajuan)],['Pengaju',esc(p.NamaPengaju)],['Tanggal',esc(p.TanggalPengajuan)],['Status',badge(p.StatusPersetujuan)]]
+    .concat(F.map(f=>[f[0],sel(l?l[f[1]]:'',u[f[1]])]))
+    .concat([['Spesifikasi',sel(l?teksSpek(l):'',teksSpek(u))]]);
+  if(p.NamaPenyetuju) baris.push(['Diputuskan oleh',esc(p.NamaPenyetuju)],['Catatan',tampil(p.CatatanPersetujuan)]);
+  bukaModal('Detail Pengajuan'+(l?' (perubahan ditandai)':''),tabelKV(baris),{lebar:1});
+};
+AKSI['setujui-pgj']=id=>konfirmasi('Setujui Pengajuan','Pengajuan ini akan diterapkan ke data aset.','Setujui',async()=>{
+  const r=await panggil('putuskanPengajuan',id,'Approved','');
+  S.data.m2={aset:r.aset,pengajuan:r.pengajuan,perubahan:S.data.m2.perubahan}; S.dimuat.m2=true; tutupModal(); toast('Pengajuan disetujui.');
+  usang('m1','m8'); RENDER.m2();
+});
+AKSI['tolak-pgj']=id=>bukaModal('Tolak Pengajuan',buatIsian('Catatan Penolakan','pj-cat','',{area:1,wajib:1}),{label:'Tolak',simpan:async()=>{
+  const r=await panggil('putuskanPengajuan',id,'Rejected',val('pj-cat'));
+  S.data.m2={aset:r.aset,pengajuan:r.pengajuan,perubahan:S.data.m2.perubahan}; S.dimuat.m2=true; tutupModal(); toast('Pengajuan ditolak.');
+  usang('m1'); RENDER.m2();
+}});
+const INFO_UBAH={
+  Pindah:'Aset dipindahkan keluar dari data Regional (misalnya ke regional lain atau pihak lain). Tulis tujuan dan nomor dokumen di Keterangan. Untuk memindahkan aset antarkantor di dalam regional, gunakan Ubah atau Mutasi Pegawai.',
+  Hapus:'Aset dihapus dari data (rusak total, dimusnahkan, dijual, atau hilang). Tulis alasan dan nomor berita acara di Keterangan.'
+};
+AKSI['keluar-aset']=id=>{
+  const a=S.data.m2.aset.find(x=>x.ID===id), adm=adalahAdmin();
+  bukaModal('Pindah atau Hapus Aset',
+    tabelKV([['Aset',esc(a.NamaAset)],['Kategori',esc(a.NamaKategori)],['No. Seri',tampil(a.NomorSeri)],['Kantor',esc(a.NamaLokasi)],['Pegawai',tampil(a.NamaPegawai)]])+
+    '<div class="info-box" id="ub-info" style="margin-top:10px"></div>'+
+    buatIsian('Jenis Perubahan','ub-jenis','',{wajib:1,opsi:opsiHtml(S.awal.pilihan.jenisUbah,x=>x,x=>lbl(x),'Pindah')})+
+    '<div class="dua">'+buatIsian('Tanggal','ub-tgl',hariIni(),{tipe:'date',wajib:1})+'</div>'+
+    buatIsian('Keterangan','ub-ket','',{area:1,wajib:1,hint:'Isian bebas, maksimal 500 karakter.'}),
+    {label:adm?'Simpan dan Terapkan':'Kirim Usulan',
+    setelah:()=>{
+      const info=()=>{$('#ub-info').textContent=(INFO_UBAH[val('ub-jenis')]||'')+' Data arsip aset tetap tersimpan. '+(adm?'Perubahan langsung berlaku.':'Usulan menunggu persetujuan admin.');};
+      info(); $('#ub-jenis').addEventListener('change',info);
+    },simpan:async()=>{
+      const j=val('ub-jenis');
+      const r=await panggil('ajukanPerubahanAset',{jenis:j,idAset:id,tanggal:val('ub-tgl'),keterangan:val('ub-ket')});
+      S.data.m2.perubahan=r.daftar;
+      if(r.langsung) S.data.m2.aset=S.data.m2.aset.filter(x=>x.ID!==id);
+      tutupModal();
+      toast(r.langsung?(j==='Hapus'?'Aset dihapus dari data.':'Aset dikeluarkan dari data Regional.'):'Usulan dikirim dan menunggu persetujuan admin.');
+      usang(...(r.langsung?['m1','m8']:['m1']));
+      S.m2Tab='pengajuan'; S.hal.m2p=1; RENDER.m2();
+    }});
+};
+function idAsetPrb(id){
+  const a=((S.data.m2||{}).perubahan||[]).find(x=>x.ID===id);
+  if(a) return a.IDAset;
+  const b=(((S.data.m1||{}).perhatian||{}).pending||{data:[]}).data.find(x=>x.ID===id);
+  return b?b.IDAset:'';
+}
+async function sesudahPerubahan(r,setuju,idAset){
+  if(S.dimuat.m2){
+    S.data.m2.perubahan=r.daftar;
+    if(setuju){ if(idAset) S.data.m2.aset=S.data.m2.aset.filter(a=>a.ID!==idAset); else usang('m2'); }
+  }
+  tutupModal(); usang(...(setuju?['m1','m8']:['m1']));
+  if(S.menu==='m1'||S.menu==='m2') await RENDER[S.menu]();
+}
+AKSI['setujui-prb']=id=>konfirmasi('Setujui Perubahan Aset','Aset akan dikeluarkan dari data Regional dan tidak tampil lagi di Dashboard, Master Aset, dan Inventaris. Data arsip tetap tersimpan.','Setujui',async()=>{
+  const idAset=idAsetPrb(id);
+  const r=await panggil('putuskanPerubahanAset',id,'Approved','');
+  toast('Perubahan disetujui dan diterapkan.'); await sesudahPerubahan(r,true,idAset);
+});
+AKSI['tolak-prb']=id=>bukaModal('Tolak Usulan Perubahan Aset',buatIsian('Catatan Penolakan','pb-cat','',{area:1,wajib:1}),{label:'Tolak',simpan:async()=>{
+  const r=await panggil('putuskanPerubahanAset',id,'Rejected',val('pb-cat'));
+  toast('Usulan ditolak.'); await sesudahPerubahan(r,false,'');
+}});
+AKSI['template-aset']=async()=>unduh(await panggil('unduhTemplateAset'));
+AKSI['import-aset']=()=>{S.impTarget='aset';$('#file-imp').click();};
+
+async function sesudahImpor(jenis){
+  usang('m1','m2','m3','m8');
+  if(RENDER[S.menu]) await RENDER[S.menu]();
+}
+function hasilImport(r,jenis){
+  const gagal=r.gagal||[], dup=r.kemungkinanDuplikat||[];
+  S.dupNomor=dup.map(d=>d.baris);
+  let h=`<div class="info-box"><b>${r.berhasil}</b> baris ${jenis==='aset'&&r.langsung===false?'dikirim sebagai pengajuan':'berhasil disimpan'}.</div>`;
+  if(dup.length) h+=`<p><b>${dup.length} baris mirip data yang sudah ada</b> (tanpa nomor seri) dan belum disimpan:</p>${tabel([{h:'Baris',f:d=>esc(d.baris)},{h:'Nama Aset',f:d=>esc(d.nama)}],dup)}<p><button class="btn pri" data-aksi="impor-duplikat">Tetap impor baris ini</button></p>`;
+  if(gagal.length) h+=`<p><b>${gagal.length} baris gagal:</b></p>${tabel([{h:'Baris',f:g=>esc(g.baris)},{h:'Alasan',f:g=>esc(g.alasan)}],gagal)}`;
+  bukaModal('Hasil Impor',h,{lebar:1});
+}
+AKSI['impor-duplikat']=async()=>{
+  const r=await panggil('importAset',S.fileImport,S.dupNomor);
+  await sesudahImpor('aset'); hasilImport(r,'aset');
+};
+// ===== AKHIR BLOK: SCRIPT_M2 =====
+
+// ===== BLOK: SCRIPT_M3 =====
+RENDER.m3=async()=>{
+  if(!S.dimuat.m3){S.data.m3=await panggil('getPegawai');S.dimuat.m3=true;}
+  if(S.menu!=='m3') return;
+  const adm=adalahAdmin();
+  tulis('m3',`
+  <div class="bar">
+    ${adm?`<button class="btn pri" data-aksi="form-pegawai">${ik('users')} Tambah Pegawai</button><button class="btn" data-aksi="template-pegawai">Template Excel</button><button class="btn" data-aksi="import-pegawai">Impor Excel</button>`:''}
+    <button class="btn" data-aksi="export-pegawai">Ekspor Excel</button>
+    <span class="sp"></span>
+    <input data-cari="m3" id="cari-m3" placeholder="Cari ID pegawai, nama, jabatan, kantor" style="min-width:260px">
+  </div>
+  ${adm?'':'<div class="info-box">Mutasi pegawai yang Anda ajukan akan menunggu persetujuan admin. Admin menyetujuinya dari Dashboard.</div>'}
+  <div class="panel" id="tb-m3"></div>`);
+  FILTER.m3();
+};
+FILTER.m3=()=>{
+  const el=$('#tb-m3'); if(!el||S.menu!=='m3') return;
+  const q=val('cari-m3').toLowerCase(), adm=adalahAdmin();
+  const rows=S.data.m3.filter(k=>!q||[k.NIP,k.Nama,k.Jabatan,k.Departemen,k.NamaLokasi].join(' ').toLowerCase().indexOf(q)>-1);
+  S.rowsM3=rows;
+  const h=potong(rows,'m3');
+  el.innerHTML=tabel([
+    {h:'ID Pegawai',f:k=>esc(k.NIP)},{h:'Nama',f:k=>esc(k.Nama)},{h:'Jabatan',f:k=>esc(k.Jabatan)},{h:'Departemen',f:k=>esc(k.Departemen)},
+    {h:'Kantor',f:k=>esc(k.NamaLokasi)},{h:'Status',f:k=>badge(k.Status)},
+    {h:'',c:'aks',f:k=>tombol('Detail','detail-pegawai',k.ID)+(adm?tombol('Ubah','form-pegawai',k.ID):'')+(k.Status==='Aktif'?tombol('Mutasi','mutasi-pegawai',k.ID,'pri'):'')}
+  ],h.baris,'Belum ada pegawai.')+`<div class="cat">${h.info}${h.pager}</div>`;
+};
+function formPegawai(p){
+  p=p||{}; const A=S.awal;
+  bukaModal(p.ID?'Ubah Pegawai':'Tambah Pegawai',
+    '<div class="dua">'+buatIsian('ID Pegawai','pg-nip',p.NIP,{wajib:1})+buatIsian('Nama','pg-nama',p.Nama,{wajib:1})+
+    buatIsian('Jabatan','pg-jab',p.Jabatan,{wajib:1})+buatIsian('Departemen','pg-dep',p.Departemen,{wajib:1})+
+    buatIsian('Kantor','pg-lok','',{wajib:1,mati:!!p.ID,opsi:opsiAktif(A.lokasi,'ID','NamaLokasi',p.IDLokasi,'— Pilih kantor —'),hint:p.ID?'Untuk pindah kantor, gunakan tombol Mutasi.':''})+
+    buatIsian('Status','pg-sta','',{opsi:opsiStr(['Aktif','Nonaktif'],p.Status||'Aktif')})+'</div>',
+    {simpan:async()=>{
+      const input={ID:p.ID||'',NIP:val('pg-nip'),Nama:val('pg-nama'),Jabatan:val('pg-jab'),Departemen:val('pg-dep'),IDLokasi:p.ID?p.IDLokasi:val('pg-lok'),Status:val('pg-sta')};
+      const r=await panggil('simpanPegawai',input);
+      S.data.m3=r; S.dimuat.m3=true; tutupModal(); toast('Data pegawai disimpan.');
+      usang('m2','m8'); RENDER.m3();
+    }});
+}
+AKSI['form-pegawai']=id=>formPegawai(id?S.data.m3.find(k=>k.ID===id):null);
+AKSI['detail-pegawai']=async id=>{
+  const d=await panggil('getDetailPegawai',id), p=d.pegawai;
+  bukaModal('Detail Pegawai',tabelKV([['ID Pegawai',esc(p.NIP)],['Nama',esc(p.Nama)],['Jabatan',esc(p.Jabatan)],['Departemen',esc(p.Departemen)],['Kantor',esc(p.NamaLokasi)],['Status',badge(p.Status)]])+
+    `<h3 style="margin:12px 0 6px;color:#34473A">Aset yang Dipegang (${d.aset.length})</h3>`+
+    tabel([{h:'Aset',f:a=>esc(a.NamaAset)},{h:'Kategori',f:a=>esc(a.NamaKategori)},{h:'Kantor',f:a=>esc(a.NamaLokasi)},{h:'Kondisi',f:a=>badge(a.Kondisi)},{h:'Status',f:a=>badge(a.Status)}],d.aset,'Tidak memegang aset.'),{lebar:1});
+};
+AKSI['template-pegawai']=async()=>unduh(await panggil('unduhTemplatePegawai'));
+AKSI['import-pegawai']=()=>{S.impTarget='pegawai';$('#file-imp').click();};
+AKSI['export-pegawai']=async()=>{
+  if(!S.rowsM3.length) throw new Error('Tidak ada data untuk diekspor.');
+  unduh(await panggil('exportPegawai',S.rowsM3.length===S.data.m3.length?null:S.rowsM3.map(k=>k.ID)));
+};
+AKSI['mutasi-pegawai']=async id=>{
+  const k=S.data.m3.find(x=>x.ID===id), adm=adalahAdmin();
+  const [aset,lokasi]=await Promise.all([panggil('getAsetMutasi',id),adm?Promise.resolve(S.awal.lokasi.filter(l=>l.Status==='Aktif')):panggil('getLokasiTujuan')]);
+  const tujuan=lokasi.filter(l=>l.ID!==k.IDLokasi);
+  const barisAset=aset.length?aset.map(a=>`<div class="aset-row"><div><b>${esc(a.NamaAset)}</b><br><span class="mute">${esc(a.NamaKategori)} &middot; ${esc(a.NamaLokasi)} &middot; ${esc(lbl(a.Kondisi))}${a.Bersama?' &middot; pemakaian bersama':''}</span></div>
+    <select class="keputusan-aset" data-id="${esc(a.ID)}"><option value="">— Tentukan —</option><option value="Ikut">Dibawa pegawai ke kantor baru</option><option value="Tinggal">Tinggal di kantor lama</option></select></div>`).join('')
+    :'<p class="mute">Pegawai ini tidak memegang aset.</p>';
+  bukaModal('Mutasi: '+k.Nama,
+    `<div class="info-box">Kantor saat ini: <b>${esc(k.NamaLokasi)}</b>.${adm?' Mutasi langsung berlaku setelah disimpan.':' Usulan akan menunggu persetujuan admin.'}</div>`+
+    buatIsian('Kantor Tujuan','mt-tuj','',{wajib:1,opsi:opsiHtml(tujuan,'ID',l=>l.NamaLokasi+' ('+lbl(l.Jenis)+')','','— Pilih kantor —')})+
+    buatIsian('Tanggal Mutasi','mt-tgl',hariIni(),{tipe:'date',wajib:1})+
+    buatIsian('Alasan','mt-alasan','',{area:1,wajib:1})+
+    `<h3 style="margin:8px 0 4px;color:#34473A">Aset yang dipegang (${aset.length})</h3><p class="mute" style="margin:0 0 4px">Tentukan nasib setiap aset. Aset yang dibawa ikut pindah ke kantor baru dan pemegangnya tetap pegawai ini (status tidak berubah). Aset yang ditinggal tetap di kantor lama, tanpa pemegang, dan berstatus Disimpan bila sebelumnya Digunakan.</p>`+barisAset,
+    {lebar:1,label:adm?'Simpan Mutasi':'Kirim Usulan',simpan:async()=>{
+      const keputusan={}; let kurang=false;
+      document.querySelectorAll('.keputusan-aset').forEach(s=>{if(!s.value)kurang=true;keputusan[s.dataset.id]=s.value;});
+      if(kurang) throw new Error('Tentukan keputusan untuk semua aset.');
+      const r=await panggil('ajukanMutasi',{idPegawai:id,idLokasiTujuan:val('mt-tuj'),tanggal:val('mt-tgl'),alasan:val('mt-alasan'),keputusan:keputusan});
+      S.data.m3=r.pegawai; S.dimuat.m3=true;
+      tutupModal(); toast(r.langsung?'Mutasi pegawai disimpan.':'Usulan mutasi dikirim, menunggu persetujuan admin.');
+      usang(...(r.langsung?['m1','m2','m8']:['m1'])); RENDER.m3();
+    }});
+};
+// ===== AKHIR BLOK: SCRIPT_M3 =====
+
+// ===== BLOK: SCRIPT_M8 =====
+RENDER.m8=async()=>{
+  S.data.m8=await ambilAset();
+  if(S.menu!=='m8') return;
+  const A=S.awal;
+  tulis('m8',`<div class="bar">
+    <input data-cari="m8" id="cari-m8" placeholder="Cari nama, merek, seri, pegawai" style="min-width:230px">
+    <select data-cari="m8" id="fl-kat">${opsiHtml(A.kategori,'ID','NamaKategori','','Semua Kategori')}</select>
+    <select data-cari="m8" id="fl-kon">${opsiStr(A.pilihan.kondisi,'','Semua Kondisi')}</select>
+    <select data-cari="m8" id="fl-sta">${opsiStr(A.pilihan.status,'','Semua Status')}</select>
+    <select data-cari="m8" id="fl-lok">${opsiHtml(A.lokasi,'ID','NamaLokasi','','Semua Kantor')}</select>
+    <span class="sp"></span><button class="btn" data-aksi="export-aset">Ekspor Excel</button></div>
+  <div class="panel" id="tb-m8"></div>`);
+  FILTER.m8();
+};
+FILTER.m8=()=>{
+  const el=$('#tb-m8'); if(!el||S.menu!=='m8') return;
+  const q=val('cari-m8').toLowerCase(), kat=val('fl-kat'), kon=val('fl-kon'), sta=val('fl-sta'), lok=val('fl-lok');
+  const rows=S.data.m8.filter(a=>(!q||[a.NamaAset,a.NamaMerek,a.NomorSeri,a.NamaPegawai,a.NamaKategori].join(' ').toLowerCase().indexOf(q)>-1)&&(!kat||a.IDKategori===kat)&&(!kon||a.Kondisi===kon)&&(!sta||a.Status===sta)&&(!lok||a.IDLokasi===lok));
+  S.rowsM8=rows;
+  const h=potong(rows,'m8');
+  el.innerHTML=tabel([
+    {h:'Nama Aset',f:a=>esc(a.NamaAset)},{h:'Kategori',f:a=>esc(a.NamaKategori)},{h:'Merek',f:a=>esc(a.NamaMerek)},{h:'No. Seri',f:a=>tampil(a.NomorSeri)},
+    {h:'Tahun',f:a=>esc(a.TahunPerolehan)},{h:'Usia',c:'n',f:a=>esc(a.Usia)+' th'},{h:'Kantor',f:a=>esc(a.NamaLokasi)},{h:'Pegawai',f:a=>tampil(a.NamaPegawai)},
+    {h:'Kondisi',f:a=>badge(a.Kondisi)},{h:'Status',f:a=>badge(a.Status)},{h:'',c:'aks',f:a=>tombol('Detail','detail-aset',a.ID)}
+  ],h.baris,'Tidak ada aset yang cocok.')+`<div class="cat">${h.info} (total ${S.data.m8.length} aset)${h.pager}</div>`;
+};
+AKSI['detail-aset']=async id=>{
+  const d=await panggil('getDetailAset',id), a=d.aset;
+  bukaModal('Detail Aset',tabelKV([['Nama Aset',esc(a.NamaAset)],['Kategori',esc(a.NamaKategori)],['Merek',esc(a.NamaMerek)],['Nomor Seri',tampil(a.NomorSeri)],['Tahun / Usia',esc(a.TahunPerolehan)+' / '+esc(a.Usia)+' tahun'],['Kantor',esc(a.NamaLokasi)],['Pegawai',tampil(a.NamaPegawai)],['Pemakaian Bersama',esc(a.PemakaianBersama)],['Kondisi',badge(a.Kondisi)],['Status',badge(a.Status)],['Spesifikasi',tampil(teksSpek(a))],['Keterangan',tampil(a.Keterangan)]])+
+    '<h3 style="margin:12px 0 6px;color:#34473A">Riwayat Perpindahan Kantor</h3>'+tabel([{h:'Tanggal',f:p=>esc(String(p.Tanggal).slice(0,10))},{h:'Keterangan',f:p=>esc(p.Keterangan)}],d.lokasi,'Belum ada perpindahan.'),{lebar:1});
+};
+AKSI['export-aset']=async()=>{
+  if(!S.rowsM8.length) throw new Error('Tidak ada data untuk diekspor.');
+  unduh(await panggil('exportAset',S.rowsM8.length===S.data.m8.length?null:S.rowsM8.map(a=>a.ID)));
+};
+// ===== AKHIR BLOK: SCRIPT_M8 =====
+
+// ===== BLOK: SCRIPT_M11 =====
+RENDER.m11=async()=>{
+  if(!S.dimuat.m11){S.data.m11=await panggil('getLokasi');S.dimuat.m11=true;}
+  const rows=S.data.m11.slice().sort((x,y)=>(x.Jenis===JENIS[0]?0:1)-(y.Jenis===JENIS[0]?0:1));
+  tulis('m11',`<div class="bar"><button class="btn pri" data-aksi="form-lokasi">${ik('pin')} Tambah Kantor Cabang</button></div>
+  <div class="info-box">${esc(namaReg())} adalah gabungan <b>Kantor Regional</b> dan seluruh <b>Kantor Cabang</b> di bawahnya. Daftar ini berisi kantor-kantor penyusunnya.</div>
+  <div class="panel">${tabel([
+    {h:'Nama Kantor',f:l=>esc(l.NamaLokasi)},{h:'Jenis',f:l=>esc(lbl(l.Jenis))},{h:'Status',f:l=>badge(l.Status)},{h:'',c:'aks',f:l=>tombol('Ubah','form-lokasi',l.ID)}
+  ],rows,'Belum ada kantor.')}</div>`);
+};
+AKSI['form-lokasi']=id=>{
+  const l=id?S.data.m11.find(x=>x.ID===id):{}, regional=l.Jenis===JENIS[0];
+  bukaModal(l.ID?'Ubah Kantor':'Tambah Kantor Cabang',
+    buatIsian('Nama Kantor','lk-nama',l.NamaLokasi,{wajib:1})+
+    buatIsian('Status','lk-sta','',{mati:regional,opsi:opsiStr(['Aktif','Nonaktif'],l.Status||'Aktif'),hint:regional?'Kantor Regional tidak dapat dinonaktifkan.':(l.ID?'':'Kantor Cabang baru otomatis menjadi bagian dari '+namaReg()+'.')}),
+    {simpan:async()=>{
+      const r=await panggil('simpanLokasi',{ID:l.ID||'',NamaLokasi:val('lk-nama'),Status:val('lk-sta')});
+      S.data.m11=r; S.awal.lokasi=r; S.dimuat.m11=true; tutupModal(); toast('Kantor disimpan.');
+      usang('m1','m2','m3','m8'); RENDER.m11();
+    }});
+};
+// ===== AKHIR BLOK: SCRIPT_M11 =====
+
+// ===== BLOK: SCRIPT_M12 =====
+RENDER.m12=async()=>{
+  if(!S.dimuat.m12){S.data.m12=await panggil('getReferensi');S.dimuat.m12=true;}
+  const d=S.data.m12;
+  tulis('m12',`<div class="grid2">
+  <div class="panel"><div class="panel-h"><span>Kategori Aset</span><button class="btn kecil pri" data-aksi="form-kategori">Tambah</button></div>${tabel([{h:'Kategori',f:k=>esc(k.NamaKategori)},{h:'Kolom Spesifikasi',f:k=>tampil(k.KolomSpesifikasi)},{h:'Status',f:k=>badge(k.Status)},{h:'',c:'aks',f:k=>tombol('Ubah','form-kategori',k.ID)}],d.kategori)}</div>
+  <div class="panel"><div class="panel-h"><span>Merek</span><button class="btn kecil pri" data-aksi="form-merek">Tambah</button></div>${tabel([{h:'Merek',f:m=>esc(m.NamaMerek)},{h:'Status',f:m=>badge(m.Status)},{h:'',c:'aks',f:m=>tombol('Ubah','form-merek',m.ID)}],d.merek)}</div></div>`);
+};
+async function sesudahReferensi(r){
+  S.data.m12=r; S.dimuat.m12=true; S.awal.kategori=r.kategori; S.awal.merek=r.merek;
+  tutupModal(); toast('Referensi disimpan.'); usang('m1','m2','m8'); RENDER.m12();
+}
+AKSI['form-kategori']=id=>{
+  const k=id?S.data.m12.kategori.find(x=>x.ID===id):{};
+  bukaModal(k.ID?'Ubah Kategori':'Tambah Kategori',
+    buatIsian('Nama Kategori','kt-nama',k.NamaKategori,{wajib:1})+
+    buatIsian('Kolom Spesifikasi','kt-kol',k.KolomSpesifikasi,{hint:'Pisahkan dengan koma. Kosongkan bila bebas.'})+
+    buatIsian('Status','kt-sta','',{opsi:opsiStr(['Aktif','Nonaktif'],k.Status||'Aktif')}),
+    {simpan:async()=>sesudahReferensi(await panggil('simpanKategori',{ID:k.ID||'',NamaKategori:val('kt-nama'),KolomSpesifikasi:val('kt-kol'),Status:val('kt-sta')}))});
+};
+AKSI['form-merek']=id=>{
+  const m=id?S.data.m12.merek.find(x=>x.ID===id):{};
+  bukaModal(m.ID?'Ubah Merek':'Tambah Merek',
+    buatIsian('Nama Merek','mk-nama',m.NamaMerek,{wajib:1})+buatIsian('Status','mk-sta','',{opsi:opsiStr(['Aktif','Nonaktif'],m.Status||'Aktif')}),
+    {simpan:async()=>sesudahReferensi(await panggil('simpanMerek',{ID:m.ID||'',NamaMerek:val('mk-nama'),Status:val('mk-sta')}))});
+};
+// ===== AKHIR BLOK: SCRIPT_M12 =====
+
+// ===== BLOK: SCRIPT_M13 =====
+RENDER.m13=async()=>{
+  if(!S.dimuat.m13){S.data.m13=await panggil('getPengguna');S.dimuat.m13=true;}
+  tulis('m13',`<div class="bar"><button class="btn pri" data-aksi="form-pengguna">${ik('shield')} Tambah Pengguna</button>
+  ${S.user.role===R_RA?'<span class="mute">Anda dapat mengelola akun Regional IT Staff dan Branch IT Officer di wilayah Anda.</span>':''}</div>
+  <div class="panel">${tabel([
+    {h:'Username',f:u=>esc(u.Username)},{h:'Nama Lengkap',f:u=>esc(u.NamaLengkap)},{h:'Peran',f:u=>esc(u.Role)},{h:'Kantor',f:u=>esc(u.NamaLokasi)},{h:'Status',f:u=>badge(u.StatusAkun)},
+    {h:'',c:'aks',f:u=>tombol('Ubah','form-pengguna',u.ID)+tombol('Atur Ulang Password','reset-password',u.ID)}
+  ],S.data.m13,'Belum ada pengguna.')}</div>`);
+};
+AKSI['form-pengguna']=id=>{
+  const u=id?S.data.m13.find(x=>x.ID===id):{}, peran=S.user.role===R_SA?SEMUA:[R_ST,R_BO];
+  bukaModal(u.ID?'Ubah Pengguna':'Tambah Pengguna',
+    '<div class="dua">'+buatIsian('Username','pu-user',u.Username,{wajib:1})+buatIsian('Nama Lengkap','pu-nama',u.NamaLengkap,{wajib:1})+
+    buatIsian('Peran','pu-role','',{opsi:opsiStr(peran,u.Role||R_ST)})+
+    buatIsian('Kantor','pu-lok','',{wajib:1,opsi:opsiAktif(S.awal.lokasi,'ID','NamaLokasi',u.IDLokasi,'— Pilih kantor —')})+
+    buatIsian('Status Akun','pu-sta','',{opsi:opsiStr(['Aktif','Nonaktif'],u.StatusAkun||'Aktif')})+
+    (u.ID?'':buatIsian('Password Awal','pu-pass','',{tipe:'password',wajib:1,hint:'Minimal 8 karakter.'}))+'</div>',
+    {simpan:async()=>{
+      const input={ID:u.ID||'',Username:val('pu-user'),NamaLengkap:val('pu-nama'),Role:val('pu-role'),IDLokasi:val('pu-lok'),StatusAkun:val('pu-sta')};
+      if(!u.ID) input.Password=$('#pu-pass').value;
+      S.data.m13=await panggil('simpanPengguna',input); S.dimuat.m13=true;
+      tutupModal(); toast('Pengguna disimpan.'); RENDER.m13();
+    }});
+};
+AKSI['reset-password']=id=>{
+  const u=S.data.m13.find(x=>x.ID===id);
+  bukaModal('Atur Ulang Password: '+u.Username,buatIsian('Password Baru','rp-pass','',{tipe:'password',wajib:1,hint:'Minimal 8 karakter. Sampaikan ke pengguna secara aman.'}),{label:'Atur Ulang',simpan:async()=>{
+    await panggil('resetPassword',id,$('#rp-pass').value); tutupModal(); toast('Password berhasil diatur ulang.');
+  }});
+};
+// ===== AKHIR BLOK: SCRIPT_M13 =====
+
+// ===== BLOK: SCRIPT_M14 =====
+RENDER.m14=async()=>{
+  if(!S.dimuat.m14){S.data.m14=await panggil('getPengaturan');S.dimuat.m14=true;}
+  const p=S.data.m14;
+  tulis('m14',`<div class="panel" style="max-width:520px"><div class="panel-h">Pengaturan Aplikasi</div><div class="panel-b">
+    ${buatIsian('Nama Aplikasi','st-app',p.NamaAplikasi,{wajib:1})}${buatIsian('Nama Regional','st-reg',p.NamaRegional,{wajib:1,hint:'Nama keseluruhan regional (gabungan semua kantor), bukan nama Kantor Regional. Contoh: Regional 8.'})}
+    <button class="btn pri" data-aksi="simpan-pengaturan">Simpan</button></div></div>`);
+};
+AKSI['simpan-pengaturan']=async()=>{
+  const r=await panggil('simpanPengaturan',{NamaAplikasi:val('st-app'),NamaRegional:val('st-reg')});
+  S.data.m14=r; S.awal.pengaturan=r; terapkanMerek(); toast('Pengaturan disimpan.');
+};
+// ===== AKHIR BLOK: SCRIPT_M14 =====
+
+// ===== BLOK: SCRIPT_EVENT =====
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-aksi]'); if(!b||!AKSI[b.dataset.aksi]) return;
+  e.preventDefault();
+  denganLoading(()=>AKSI[b.dataset.aksi](b.dataset.id,b)).catch(err=>toast(err.message,true));
+});
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{
+  const t=e.target; if(!t||!t.dataset) return;
+  if(t.dataset.cari&&FILTER[t.dataset.cari]){S.hal[t.dataset.cari]=1;FILTER[t.dataset.cari]();}
+  if(ev==='change'&&t.dataset.dash) ubahFilterDash(t);
+}));
+$('#lg-form').addEventListener('submit',e=>{e.preventDefault();masuk();});
+$('#file-imp').addEventListener('change',async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  try{
+    await denganLoading(async()=>{
+      const file=await bacaFile(f); S.fileImport=file;
+      const jenis=S.impTarget;
+      const r=await panggil(jenis==='aset'?'importAset':'importPegawai',file);
+      await sesudahImpor(jenis); hasilImport(r,jenis);
+    });
+  }catch(err){toast(err.message,true);}
+});
+(async function awal(){
+  const t=ambilToken();
+  if(!t){tampilLogin('');return;}
+  S.token=t;
+  try{await denganLoading(()=>mulai());}
+  catch(e){tampilLogin('');}
+})();
+// ===== AKHIR BLOK: SCRIPT_EVENT =====
+</script>
+</body>
+</html>
